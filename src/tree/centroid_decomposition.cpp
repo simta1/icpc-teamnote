@@ -13,29 +13,18 @@ auto get_ct = [&](auto &&get_ct, int cur, int par, int tot) -> int {
 	}
 	return cur;
 };
-
 ll ans = 0;
-vector<int> a(n + 1);
 vector<int> dirty;
-auto f = [&](auto &&f, int cur, int par) -> void {
-	// ans <- cur 기여분만큼 업데이트하기
-	for (auto nxt : adj[cur]) if (nxt != par && !rm[nxt]) f(f, nxt, cur);
-};
-auto upd = [&](auto &&upd, int cur, int par) -> void {
-	// a[cur];
-	// dirty.push_back(cur);
-	for (auto nxt : adj[cur]) if (nxt != par && !rm[nxt]) upd(upd, nxt, cur);
-};
 auto dnc = [&](auto &&dnc, int cur) -> void {
 	int tot = get_sz(get_sz, cur, -1);
 	int ct = get_ct(get_ct, cur, -1, tot);
 	rm[ct] = 1;
 	for (auto nxt : adj[ct]) if (!rm[nxt]) {
-		f(f, nxt, -1);
+		ans += f(f, nxt, -1);
 		upd(upd, nxt, -1);
 	}
 	// centroid가 끝점인 경로도 세야됨
-	for (auto x : dirty) a[x] = 0;
+	for (auto x : dirty) ; // 청소
 	dirty.clear();
 	for (auto nxt : adj[ct]) if (!rm[nxt]) dnc(dnc, nxt);
 };
