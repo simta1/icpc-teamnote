@@ -20,14 +20,15 @@
 // lpf[], lpe[]
 
 // 세그트리
-// node, s, e, l, r, propagate()
+// node, s, e, l, r, apply(), push()
 
 // half
 // int loHalf = n >> 1;
 // int hiHalf = n + 1 >> 1;
 
 // digit dp
-// tight, started, carry, borrow
+// t, s: tight, started
+// carry, borrow 
 
 // 기하
 // const ld eps = 1e-7;

@@ -3,43 +3,41 @@ struct Node {
 	int l = -1, r = -1;
 	ll sum, lm = 1, la = 0, val;
 	int pr, sz = 1;
-	bool flip = false;
+	bool rev = false;
 	inline static mt19937 rng;
 	Node(int val) : sum(val), val(val), pr(rng()) {}
-	void propagate();
+	void apply(bool op_rev, ll mul, ll add) {
+		if (op_rev) {
+			swap(l, r);
+			rev ^= 1;
+		}
+		if (mul != 1 || add) {
+			val = (val * mul + add) % MOD;
+			sum = (sum * mul + add * sz) % MOD;
+			lm = lm * mul % MOD;
+			la = (la * mul + add) % MOD;
+		}
+	}
+	void push();
 	void recalc();
 };
 vector<Node> tree;
 int cnt(int node) { return ~node ? tree[node].sz : 0; }
-void Node::propagate() {
-	if (flip) {
-		swap(l, r);
-		if (~l) tree[l].flip ^= 1;
-		if (~r) tree[r].flip ^= 1;
-		flip = 0;
-	}
-	if (lm != 1 || la) {
-		val = (val * lm + la) % MOD;
-		sum = (sum * lm + la * sz) % MOD;
-		for (auto nxt : {l, r}) if (~nxt) {
-			tree[nxt].lm = tree[nxt].lm * lm % MOD;
-			tree[nxt].la = (tree[nxt].la * lm + la) % MOD;
-		}
-		lm = 1;
-		la = 0;
-	}
+void Node::push() {
+	if (!rev && lm == 1 && !la) return;
+	if (~l) tree[l].apply(rev, lm, la);
+	if (~r) tree[r].apply(rev, lm, la);
+	rev = 0, lm = 1, la = 0;
 }
 void Node::recalc() {
 	sz = 1;
 	sum = val;
 	if (~l) {
-		tree[l].propagate();
 		sz += tree[l].sz;
 		sum += tree[l].sum;
 		if (sum >= MOD) sum -= MOD;
 	}
 	if (~r) {
-		tree[r].propagate();
 		sz += tree[r].sz;
 		sum += tree[r].sum;
 		if (sum >= MOD) sum -= MOD;
@@ -47,7 +45,7 @@ void Node::recalc() {
 }
 pair<int, int> split(int node, int k) {
 	if (!~node) return {-1, -1};
-	tree[node].propagate();
+	tree[node].push();
 	if (cnt(tree[node].l) >= k) {
 		auto [a, b] = split(tree[node].l, k);
 		tree[node].l = b;
@@ -62,13 +60,13 @@ pair<int, int> split(int node, int k) {
 int merge(int a, int b) {
 	if (!~a) return b;
 	if (!~b) return a;
-	tree[a].propagate();
-	tree[b].propagate();
 	if (tree[a].pr > tree[b].pr) {
+		tree[a].push();
 		tree[a].r = merge(tree[a].r, b);
 		tree[a].recalc();
 		return a;
 	}
+	tree[b].push();
 	tree[b].l = merge(a, tree[b].l);
 	tree[b].recalc();
 	return b;
@@ -88,18 +86,17 @@ void f(int &root, int l, int r, F f) {
 	auto [a, bc] = split(root, l);
 	auto [b, c] = split(bc, r - l + 1);
 	assert(~b);
-	f(b); // split후라서 b는 propagate된 상태
+	f(b);
 	root = merge(merge(a, b), c);
 }
 
 // reverse(root, l, r)
 f(root, l, r, [&](int node) {
-	tree[node].flip ^= 1;
+	tree[node].apply(true, 1, 0);
 });
 // upd(root, l, r, mul, add)
 f(root, l, r, [&](int node) {
-	tree[node].lm = mul;
-	tree[node].la = add;
+	tree[node].apply(false, mul, add);
 });
 // qry(root, l, r)
 f(root, l, r, [&](int node) {
