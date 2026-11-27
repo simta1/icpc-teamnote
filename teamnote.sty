@@ -99,6 +99,11 @@
 	
 	\ifthenelse{\equal{#6}{} \OR \boolean{BangShowAuthor}}{}{\textbf{Author:} #6}
 	
-	\ifthenelse{\equal{#5}{}}{}{\ifthenelse{\equal{#4}{}}{\inputminted[]{cpp}{#5}}{\inputminted[]{#4}{#5}}}
+	\ifthenelse{\equal{#5}{}}{}{%
+	    \typeout{(#5)}%
+	    \ifthenelse{\equal{#4}{}}%
+		{\inputminted[]{cpp}{#5}}%
+		{\inputminted[]{#4}{#5}}%
+	}
 }
 
