@@ -16,6 +16,7 @@ struct Graph {
 	const C DIST_INF = numeric_limits<C>::max() / 4;
 	Graph(int n) : n(n), adj(n), seen(n), dist(n), pi(n), pedge(n) {} // 0-based
 	void addEdge(int a, int b, C cost, F c) {
+		if (a == b) return;
 		adj[a].push_back({b, adj[b].size(), c, c, cost, a});
 		adj[b].push_back({a, adj[a].size() - 1, 0, 0, -cost, b});
 	}
